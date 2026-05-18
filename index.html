@@ -87,7 +87,7 @@
             font-weight: bold;
         }
 
-        /* --- Dashboard Stats/Cards (Interactive Component) --- */
+        /* --- Dashboard Stats/Cards --- */
         .dashboard-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -129,7 +129,6 @@
             gap: 20px;
         }
 
-        /* Interactive Feature Block */
         .feature-box, .news-box {
             background: #fff;
             padding: 25px;
@@ -145,13 +144,41 @@
             padding-bottom: 10px;
         }
 
-        /* Interactive Course Simulator */
+        /* --- Interactive Course Simulator --- */
         .interactive-panel {
             background: #f8fafc;
             padding: 15px;
             border-radius: 8px;
             margin-top: 15px;
             border: 1px dashed #cbd5e1;
+        }
+
+        .input-group {
+            margin: 15px 0 10px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-group label {
+            font-size: 0.9rem;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        /* Textarea bergaya Code Editor */
+        .ai-code-input {
+            width: 100%;
+            height: 60px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 0.95rem;
+            background-color: #1e293b;
+            color: #38bdf8;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            outline: none;
+            resize: none;
         }
 
         .btn {
@@ -162,12 +189,26 @@
             border-radius: 5px;
             cursor: pointer;
             font-weight: bold;
-            margin-top: 10px;
         }
 
         .btn:hover {
             background-color: #059669;
         }
+
+        /* Output Response Styles */
+        .output-box {
+            margin-top: 15px;
+            font-family: monospace;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 0.95rem;
+            min-height: 40px;
+            display: none; /* Sembunyikan jika kosong */
+        }
+        
+        .status-success { display: block; background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        .status-wrong { display: block; background-color: #fef3c7; color: #d97706; border: 1px solid #fde68a; }
+        .status-error { display: block; background-color: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
 
         /* --- Berita Baik Tentang Indonesia --- */
         .news-item {
@@ -257,13 +298,16 @@
                 <p>EduAI Nusantara berkomitmen menyediakan akses materi Artificial Intelligence gratis demi meratakan kualitas pendidikan digital hingga ke pelosok Indonesia.</p>
                 
                 <div class="interactive-panel">
-                    <h3>Simulasi Kode AI Sederhana</h3>
-                    <p style="font-size: 0.9rem; color: #475569; margin: 5px 0 10px 0;">Mari uji bagaimana model AI memproses logika sederhana di bawah ini:</p>
-                    <code style="background: #e2e8f0; padding: 5px; display: block; border-radius: 4px; font-family: monospace;">
-                        if (input_data == "Indonesia") return "Masa Depan Cerah";
-                    </code>
-                    <button class="btn" onclick="jalankanSimulasi()">Jalankan Simulasi Model</button>
-                    <p id="simulation-output" style="margin-top: 10px; font-weight: bold; color: #059669;"></p>
+                    <h3>Simulasi Editor Kode AI</h3>
+                    <p style="font-size: 0.85rem; color: #64748b; margin-top: 5px;">Tulis ulang atau modifikasi kode di bawah untuk menguji respon sistem:</p>
+                    
+                    <div class="input-group">
+                        <textarea id="ai-code-editor" class="ai-code-input">if (input_data == "Indonesia") return "Masa Depan Cerah";</textarea>
+                    </div>
+
+                    <button class="btn" onclick="jalankanSimulasi()">Jalankan Kompilasi Kode</button>
+                    
+                    <div id="simulation-output" class="output-box"></div>
                 </div>
             </div>
 
@@ -304,13 +348,45 @@
             document.getElementById('student-count').innerText = count.toLocaleString('id-ID');
         }
 
-        // Simulasi respons interaktif dari model edukasi
+        // Interpreter Mini untuk mengecek ketepatan kode
         function jalankanSimulasi() {
             const output = document.getElementById('simulation-output');
-            output.innerText = "Memproses...";
+            const codeInput = document.getElementById('ai-code-editor').value.trim();
+            
+            // Tampilkan teks loading dasar
+            output.style.display = "block";
+            output.innerText = "⏳ Compiling & Running...";
+            output.className = "output-box"; 
+
             setTimeout(() => {
-                output.innerText = "🤖 AI Output: 'Masa Depan Cerah! Mari bangun Indonesia dengan teknologi!'";
-            }, 600);
+                // Kode referensi dasar yang benar
+                const targetCode = 'if (input_data == "Indonesia") return "Masa Depan Cerah";';
+                
+                // Skenario 1: Input Kosong
+                if (codeInput === "") {
+                    output.innerText = "❌ SyntaxError: Kode tidak boleh kosong!";
+                    output.className = "output-box status-error";
+                    return;
+                }
+
+                // Skenario 2: Kode Benar Mutlak
+                if (codeInput === targetCode) {
+                    output.innerText = "🚀 Success Compile!\n🤖 AI Output: 'Masa Depan Cerah! Mari bangun Indonesia dengan teknologi!'";
+                    output.className = "output-box status-success";
+                } 
+                // Skenario 3: Modifikasi String Input (Misal "Indonesia" diganti kata lain)
+                else if (codeInput.includes('if (input_data == "') && codeInput.includes('") return "Masa Depan Cerah";')) {
+                    // Ekstrak kata di dalam tanda kutip data input
+                    const extractedInput = codeInput.split('if (input_data == "')[1].split('")')[0];
+                    output.innerText = `⚠️ Model Response Failed: Model dilatih khusus untuk data "Indonesia". Input "${extractedInput}" mengembalikan nilai undefined/salah.`;
+                    output.className = "output-box status-wrong";
+                } 
+                // Skenario 4: Salah Penulisan Sintaksis (Eror Titik Koma, Tanda Kurung, dll)
+                else {
+                    output.innerText = "❌ SyntaxError: Penulisan logika kode salah atau tidak sesuai format template compiler.";
+                    output.className = "output-box status-error";
+                }
+            }, 500);
         }
     </script>
 </body>
